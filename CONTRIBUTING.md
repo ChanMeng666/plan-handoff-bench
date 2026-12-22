@@ -1,6 +1,12 @@
 # Participation draft
 
-Use [GitHub Issues](https://github.com/ChanMeng666/plan-handoff-bench/issues) to report a reproducible discrepancy or discuss a task. Only share information you have permission to make public. The review rules below are proposed. Formal entry submissions, licenses and independent reviewers are pending.
+Use [GitHub Issues](https://github.com/ChanMeng666/plan-handoff-bench/issues) to report a reproducible discrepancy or discuss a task. Only share information you have permission to make public. The review rules below are proposed. Formal entry submissions and independent reviewers are pending.
+
+## Licensing contributions
+
+By submitting work for inclusion, you agree to license your contributions under the [license for each type of material](README.md#licensing). Software contributions use Apache-2.0. Documentation, tasks and example submissions use CC BY 4.0. You retain your copyright.
+
+For material you did not create, identify the source, author, license, required notices and any changes. Include it only if you have the rights needed for distribution under the applicable project terms. If the rights are unclear, link to the source for discussion and leave the material out of the submission.
 
 ## Propose a task
 

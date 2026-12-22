@@ -1,3 +1,6 @@
+# Copyright 2026 Chan Meng and the Plan Handoff Bench contributors
+# SPDX-License-Identifier: Apache-2.0
+
 """Public positive examples, minimal counterexamples and rejection boundaries."""
 
 import json
