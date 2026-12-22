@@ -1,0 +1,31 @@
+{
+  "version": "phb-pilot-0.1",
+  "suiteSha256": "598f4c3c91aeda505672a74371be57046a3c09b5403536227c2d54fd2db25d35",
+  "producer": {"name": "handwritten-control", "version": "1", "track": "fixture"},
+  "unit": "m",
+  "results": [
+    {
+      "task": "door-edit",
+      "status": "submitted",
+      "doors": [
+        {"level": "L1", "id": "D1", "wall": "W1", "offset": 0.35, "width": 0.9, "label": "Entry"},
+        {"level": "L1", "id": "D2", "wall": "W1", "offset": 2.75, "width": 0.8, "label": "Bath"},
+        {"level": "L2", "id": "D1", "wall": "W1", "offset": 0.35, "width": 0.8, "label": "Entry"}
+      ]
+    },
+    {
+      "task": "sink-access",
+      "status": "submitted",
+      "level": "L1",
+      "rect": [2, 0.6, 2.6, 1.2]
+    },
+    {
+      "task": "wall-count",
+      "status": "submitted",
+      "counts": [
+        {"level": "L1", "retained": 2, "new": 0},
+        {"level": "L2", "retained": 1, "new": 2}
+      ]
+    }
+  ]
+}
