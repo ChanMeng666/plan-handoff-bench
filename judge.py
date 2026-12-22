@@ -1,3 +1,6 @@
+# Copyright 2026 Chan Meng and the Plan Handoff Bench contributors
+# SPDX-License-Identifier: Apache-2.0
+
 """Offline reference reader for the public pilot, using only Python's standard library."""
 
 from collections import Counter

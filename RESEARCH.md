@@ -37,4 +37,4 @@ A diagram or format with no evidence for a required field should receive an expl
 1. Confirm that at least two authoring workflows can supply the same evidence under comparable instructions. The libraries above are candidate exchange paths. Product trials remain outstanding.
 2. Obtain a second implementation of the reference checks and adjudicate disagreements with minimal paired fixtures.
 3. Draft 20–30 independently justified tasks covering creation, editing, checking, exchange and handoff. Track provenance and exclude dimension-only duplicates. Include multiple solutions, unsupported cases and tasks where refusing an unsafe change is appropriate.
-4. Run a no-cost offline trial on two independent toolchains and inspect original artifacts before any comparative interpretation. Resolve licensing, independent governance and the publication of results separately.
+4. Run a no-cost offline trial on two independent toolchains and inspect original artifacts before any comparative interpretation. Check the rights for each external artifact, arrange independent review and decide separately whether to publish results.

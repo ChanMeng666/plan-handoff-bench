@@ -6,7 +6,7 @@ Sections 1–5 describe the executable pilot. Section 6 defines requirements to 
 
 The authority for these three tasks is the reviewed [UTF-8 task bundle](suite.json), in its repository LF byte representation. Read the brief and all supplied records. The exact version and lowercase SHA-256 of those bytes bind the submission to the tasks. The digest identifies the bytes, without certifying authorship. The test data are synthetic and visible to all participants.
 
-Only local, free, offline work is in scope. Submit JSON data alone. There is no code execution, file fetching or upload step in the protocol. These examples carry no building-code, construction or safety approval.
+The pilot accepts only local, no-cost, offline trials. This eligibility rule places no additional limits on reuse under the [project licenses](README.md#licensing). Submit JSON data alone. There is no code execution, file fetching or upload step in the protocol. These examples carry no building-code, construction or safety approval.
 
 ## 2. Submission
 
