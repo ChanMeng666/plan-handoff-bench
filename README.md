@@ -2,7 +2,7 @@
 
 Can a recipient verify a requested change and detect unintended edits in a floor plan produced by a different tool? Plan Handoff Bench is a public research project initiated by the [ArchLang](https://github.com/ChanMeng666/archlang) maintainer to study that question.
 
-**Status** — An offline conformance prototype with four original synthetic tasks, four positive controls and a set of near misses that each differ in one way. All examples are public. No competitor runs, model calls, spending, product results, certification or leaderboard.
+**Status** — An offline conformance prototype with four original synthetic tasks, four positive controls and a set of near misses that each differ in one way. All examples are public. The judge makes no model calls. No competitor runs, model evaluations, spending, product results, certification or leaderboard. An AI coding agent wrote the second judge described in the [pilot record](PILOT.md#second-judge).
 
 ## Try the reference judge
 

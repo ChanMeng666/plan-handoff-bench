@@ -136,7 +136,7 @@ class Tasks(unittest.TestCase):
         self.window["openings"][0]["offset"] = 500
         self.window["openings"].pop()
         # The nameless record is on L1, so it cannot be the absent L2 window.
-        self.assertEqual(self.codes("window-edit"), ["missing-object"])
+        self.assertEqual(self.codes("window-edit"), ["wrong-count", "missing-object"])
 
     def test_sink_and_count_gaps(self):
         for owner, key in ((self.appliance, "level"), (self.appliance, "rect"), (self.place, "unit")):
@@ -158,12 +158,37 @@ class Tasks(unittest.TestCase):
         self.window["openings"][1]["offset"] = "2500"
         self.assertEqual(self.state("window-edit"), "invalid")
 
-    def test_unidentified_records_stay_gaps(self):
+    def test_surplus_and_unidentified_records(self):
         nameless = {**self.window["openings"][1], "level": None, "id": "99"}
         self.window["openings"].append(nameless)
+        issue, = outcomes(self.doc)["window-edit"]["issues"]
+        self.assertEqual(issue, {"code": "wrong-count", "object": ["openings"],
+                                 "expected": 4, "actual": 5})
+        del self.window["openings"][1]
+        self.assertEqual(self.state("window-edit"), "fail")
+        nameless["level"] = "L1"
+        nameless["id"] = None
         self.assertEqual(self.state("window-edit"), "no-evidence")
         nameless["drawnWidth"] = 901
         self.assertEqual(self.codes("window-edit"), ["drawn-declared-mismatch"])
+
+    def test_one_nameless_record_cannot_stand_for_two(self):
+        self.window["openings"][1]["id"] = None
+        del self.window["openings"][0]
+        self.assertEqual(self.codes("window-edit"), ["wrong-count"])
+        self.count["counts"][0]["level"] = None
+        self.assertEqual(self.state("wall-count"), "no-evidence")
+        del self.count["counts"][1]
+        self.assertEqual(self.codes("wall-count"), ["wrong-count"])
+
+    def test_unit_sources_are_repeated(self):
+        result = outcomes(self.doc)
+        self.assertEqual(result["window-edit"]["unitSources"],
+                         ["definition unit field", "header unit field"])
+        self.assertEqual(result["wall-count"]["unitSources"], [])
+        self.place["unit"]["source"] = "not stated; assumed from size"
+        self.assertEqual(outcomes(self.doc)["sink-access"]["unitSources"],
+                         ["not stated; assumed from size"])
 
     def test_unit_needs_a_known_name_and_a_source(self):
         for unit in ("mm", {"name": "inch", "source": "header"}, {"name": "mm"},

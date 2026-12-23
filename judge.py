@@ -101,6 +101,12 @@ def scale_of(unit):
     return SCALE[unit["name"]]
 
 
+def unit_sources(result):
+    """Repeat where the units were said to be read. The claim itself is not checked."""
+    units = [result.get("unit")] + [o["declaredUnit"] for o in result.get("openings", [])]
+    return sorted({unit["source"] for unit in units if unit is not None})
+
+
 def numeral(value):
     require(type(value) in (int, Decimal), "expected numeric length")
     # Bound the decimal before multiplying. Unit conversion is exact.
@@ -127,7 +133,7 @@ def rows(value):
     return value
 
 
-def compare(expected, records, identity):
+def compare(name, expected, records, identity):
     """Match records by identity. Return proven issues and evidence gaps."""
     issues, gaps, actual, unidentified = [], [], {}, []
     for record in records:
@@ -139,6 +145,10 @@ def compare(expected, records, identity):
         else:
             require(key not in actual, "duplicate identity")
             actual[key] = record
+    if unidentified and len(records) != len(expected):
+        # Whatever the unknown parts are, an object is missing or surplus.
+        issues.append({"code": "wrong-count", "object": [name], "expected": len(expected),
+                       "actual": len(records)})
     for key, facts in expected.items():
         if key not in actual:
             # A partly identified record might be this object.
@@ -183,7 +193,7 @@ def openings(task, result):
                               "object": [record[part] for part in IDENTITY],
                               "drawn": drawn, "declared": declared})
         records.append(record)
-    issues, gaps = compare(expected, records, IDENTITY)
+    issues, gaps = compare("openings", expected, records, IDENTITY)
     return issues + conflicts, gaps
 
 
@@ -252,7 +262,7 @@ def inventory(task, result):
         fields(row, "level", *phases)
         records.append({"level": optional(string, row["level"]),
                         **{p: optional(count, row[p]) for p in phases}})
-    return compare(expected, records, ("level",))
+    return compare("counts", expected, records, ("level",))
 
 
 CHECKS = {"door-edit": openings, "window-edit": openings, "sink-access": placement,
@@ -276,7 +286,8 @@ def assess(task, result):
         issues, gaps = CHECKS[task["id"]](task, result)
         # A proven violation outranks a gap. A gap can never become a pass.
         state = "fail" if issues else "no-evidence" if gaps else "pass"
-        return {"state": state, "issues": issues, "gaps": gaps}
+        return {"state": state, "issues": issues, "gaps": gaps,
+                "unitSources": unit_sources(result)}
     except ValueError as error:
         return {"state": "invalid", "reason": str(error)}
 

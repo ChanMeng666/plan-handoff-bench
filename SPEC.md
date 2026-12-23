@@ -18,10 +18,10 @@ Each task in the bundle states the following. The division into target, editable
 | `target` | The object to change, by the identity rule below |
 | `mayChange` | The only facts of a model the producer may set or alter. Empty for a reading task. Their required values still follow from `intent` and `target`. |
 | `intent` | The required result |
-| `linked` | Changes outside the compared facts that a format may force, such as wall lines cut at an opening. They are permitted. The judge does not see them, so it neither confirms nor faults them. |
+| `linked` | Changes outside the compared facts that the edit or the format may need, such as wall lines cut at an opening or a separate definition for the target. They are permitted, and nothing beyond them. The judge does not see them, so it neither confirms nor faults them. |
 | `checked`, `notChecked` | The compared facts, and examples of what is not compared. Both are repeated in each report. |
 
-All remaining keys are known input. Everything not in `mayChange` must be preserved. **Preservation is only ever claimed for the `checked` facts.**
+All remaining keys are known input. Everything outside `mayChange` and `linked` must be preserved. **Preservation is only ever claimed for the `checked` facts.**
 
 **Identity.** An opening is identified by the triple (`level`, `class`, `id`). A door and a window may share a number, and levels may repeat both. Native identifiers such as an IFC GlobalId or a DXF handle never establish identity, because an equivalent file can be written again with new ones.
 
@@ -53,11 +53,11 @@ A result has `task`, `status` equal to `submitted`, and exactly the fields in se
 
 **Lengths.** JSON numbers, not booleans or strings. Read the literal as decimal: the coefficient has at most 16 digits, without leading zeros but including written trailing zeros, and the resulting base-ten exponent is from −9 through 9. For example, `0.350` has coefficient 350 and exponent −3. An integer literal has exponent 0. A zero follows the same exponent rule, so `0e10` is invalid. Then multiply by the unit's factor: `mm` 1, `cm` 10, `m` 1000. The result must be a whole millimetre from −1,000,000 to 1,000,000 mm inclusive. Do not round. Zero and negative lengths are well formed. If the unit is `null`, the digit and exponent limits still apply, but the whole-millimetre and range limits do not. See section 9 for fractional millimetres.
 
-**Units.** `null`, or an object with exactly `name` (`mm`, `cm` or `m`) and `source`, a string saying where the artifact states the unit. The judge does not verify `source`. Conversions use only the unit attached to that length.
+**Units.** `null`, or an object with exactly `name` (`mm`, `cm` or `m`) and `source`, a string saying where the artifact states the unit. The judge does not verify `source`. It repeats the sources in the report, so that a reader can see a claim such as "assumed from size", which section 7 forbids. Conversions use only the unit attached to that length.
 
 **Lists.** At most 256 records. Order never matters. A longer list in a result makes that task invalid.
 
-**Missing evidence.** `null` is allowed only where section 4 says so. It means that the reader looked and found nothing. It is a statement about the artifact. `unsupported` is a statement by the producer. A key may not be left out instead, and `results`, `openings`, `dishwashers` and `counts` may not be `null`.
+**Missing evidence.** `null` is allowed only where section 4 says so. In a unit, it means that the artifact states none, not that the unit is one this protocol lacks (see section 9). In general it means that the reader looked and found nothing. It is a statement about the artifact. `unsupported` is a statement by the producer. A key may not be left out instead, and `results`, `openings`, `dishwashers` and `counts` may not be `null`.
 
 ## 4. Task contracts
 
@@ -69,7 +69,7 @@ A result has `task`, `status` equal to `submitted`, and exactly the fields in se
 | Required | Add `intent.widenBy` to each `mayChange` fact of the target |
 | May change | `drawnWidth` and `declaredWidth` of the target |
 | Preserve | The set of openings and every other checked fact, including the target's offset |
-| Submit | `unit`, the drawing unit; and `openings`, with a record for every opening, changed or not |
+| Submit | `unit`, the drawing unit or `null`; and `openings`, with a record for every opening, changed or not |
 
 Each submitted opening has exactly these keys. Every value may be `null`. A `null` `declaredUnit` is not a gap by itself; it leaves `declaredWidth` unknown.
 
@@ -85,15 +85,16 @@ Each submitted opening has exactly these keys. Every value may be `null`. A `nul
 
 **Offset.** Find the wall with the opening's `wall` and `level`. Measure along the wall from its `start` toward its `end`, to the edge of the opening nearest `start`. Width runs on from there in the same direction. The opening is the gap in the wall, excluding frame and trim. `start` can be at the right of the plan, as in window-edit.
 
-**Shared definitions.** Several openings can use one block or type. Changing that definition changes them all, which breaks preservation. Giving only the target a different definition or an override is allowed.
+**Shared definitions.** Several openings can use one block or type. Changing that definition changes them all, which breaks preservation. Giving only the target a different definition or an override is allowed, as `linked` says.
 
 **Decision.** First validate every record, including those with a `null` unit. Two records with the same complete identity make the task invalid. Records with the same incomplete identity do not. Then:
 
-1. A record with any `null` identity part is *unidentified*. Report a gap for each such part. None of its other facts is compared, except in step 5.
-2. An expected opening with no identified record is a `missing-object` issue. If some unidentified record agrees with it on every non-`null` identity part, report a gap for the expected opening, with property `record`, instead. One unidentified record can stand for several expected openings. This is deliberately cautious: an unidentified record is never called missing or unexpected, whatever its known parts say.
+1. A record with any `null` identity part is *unidentified*. Report a gap for each such part. None of its other facts is compared, except in step 6.
+2. An expected opening with no identified record is a `missing-object` issue. If some unidentified record agrees with it on every non-`null` identity part, report a gap for the expected opening, with property `record`, instead. One unidentified record can stand for several expected openings. An unidentified record is never itself called unexpected.
 3. For each matched opening, compare `wall`, `label`, `offset`, `drawnWidth` and `declaredWidth` with the expected value. A difference is a `wrong-value` issue. A value that is `null`, or a length whose unit is `null`, is a gap for that property. Each fact is compared independently, so `offset` is compared even if `wall` is wrong or `null`.
-4. An identified record matching no expected opening is an `unexpected-object` issue. Its other facts are not compared, except in step 5.
-5. For every record, whether matched, unexpected or unidentified, a known `drawnWidth` that differs from a known `declaredWidth` after conversion is a `drawn-declared-mismatch` issue. This is reported in addition to any wrong value.
+4. An identified record matching no expected opening is an `unexpected-object` issue. Its other facts are not compared, except in step 6.
+5. If any record is unidentified and the number of records differs from the number of expected openings, report `wrong-count`: each record stands for one object, so whatever the unknown parts are, something is missing or surplus. This is in addition to any other issue.
+6. For every record, whether matched, unexpected or unidentified, a known `drawnWidth` that differs from a known `declaredWidth` after conversion is a `drawn-declared-mismatch` issue. This is reported in addition to any wrong value.
 
 ### sink-access
 
@@ -103,7 +104,7 @@ Each submitted opening has exactly these keys. Every value may be `null`. A `nul
 | Required | Exactly `intent.count` dishwasher, which is one, of exactly `intent.size`, [width along x, height along y] |
 | May change | Only the new object. There is no single right position. |
 | Preserve | Fixed objects and room. The submission has no field for them, so this is not checked. |
-| Submit | `unit`; and `dishwashers`, with a record for every dishwasher in the result, on any level and inside the room or not |
+| Submit | `unit`, or `null`; and `dishwashers`, with a record for every dishwasher in the result, on any level and inside the room or not |
 
 Each record has exactly `level`, a string, and `rect`, an array of exactly four lengths. Either may be `null`. A `null` coordinate is invalid. Records have no identity, so listing one appliance twice counts as two. An empty array says that the reader can recognize dishwashers in this format and found none. If it cannot recognize them, send `unsupported` with that reason.
 
@@ -129,22 +130,22 @@ The approach zone is task-specific and implies no general clearance rule.
 
 Derive the levels from all input records, including demolished walls. Exclude demolished walls from the counts and show zero explicitly. Counts are JSON integers from 0 to 1,000,000, written without a fraction or exponent, and have no unit. A matching building total cannot offset an error within a level.
 
-**Decision.** Apply steps 1–4 above with `level` as the whole identity and the two counts as the compared facts. A repeated level is invalid. A record with a `null` level therefore turns every absent level into a gap.
+**Decision.** Apply steps 1–5 above with `level` as the whole identity and the two counts as the compared facts. A repeated level is invalid. A record with a `null` level therefore turns every absent level into a gap. If the number of records also differs from the number of levels, the task fails.
 
 ## 5. States and reasons
 
 | State | Condition |
 | --- | --- |
 | `invalid` | The task result is malformed, repeats a complete identity or contains undeclared fields. |
-| `fail` | At least one issue. Any gaps are listed too, except with `wrong-count`. |
+| `fail` | At least one issue. Any gaps are listed too, except with `wrong-count` in sink-access. |
 | `no-evidence` | No issue, but at least one gap. |
 | `pass` | No issue and no gap. |
 | `unsupported` | The producer declined the task with a reason. |
 | `missing` | No result was sent for that task. |
 
-`invalid` is decided first. A proven violation outranks a gap, and a gap never becomes a pass. Never fill a gap from the expected answer, the task bundle or another record.
+`invalid` is decided first. A violation proven by the decision steps outranks a gap, and a gap never becomes a pass. The steps test each expected object and the number of records separately. They do not search for a consistent assignment of several unidentified records, so a conflict that only such a search would reveal stays `no-evidence`. Never fill a gap from the expected answer, the task bundle or another record.
 
-`pass`, `fail` and `no-evidence` outcomes list `issues` and `gaps`. `invalid` and `unsupported` give a `reason`. The wording of an `invalid` or `rejected` reason is not normative. Neither is order within the lists. Two unidentified records with the same known parts give two entries for each `null` part.
+`pass`, `fail` and `no-evidence` outcomes list `issues`, `gaps` and `unitSources`. The last is an array of the distinct `source` strings of every unit in the task result, in code point order, and is empty if there are none. `invalid` and `unsupported` give a `reason`. The wording of an `invalid` or `rejected` reason is not normative. Neither is order within the lists. Two unidentified records with the same known parts give two entries for each `null` part.
 
 | Issue `code` | Other keys |
 | --- | --- |
@@ -154,7 +155,7 @@ Derive the levels from all input records, including demolished walls. Exclude de
 | `drawn-declared-mismatch` | `object`, `drawn`, `declared` |
 | `overlap` | `object`, `extentMm` |
 
-A gap has `object` and `property`. `object` is an array: [level, class, id] for an opening, with `null` for unknown parts; [level] for a count; ["dishwasher"] for the appliance or, in `wrong-count`, all of them; [id] of the obstacle, or ["keepClear"], for an overlap. Reported lengths are millimetres.
+A gap has `object` and `property`. `object` is an array: [level, class, id] for an opening, with `null` for unknown parts; [level] for a count; ["dishwasher"] for the appliance or, in `wrong-count`, all of them; ["openings"] or ["counts"] for a `wrong-count` in those lists; [id] of the obstacle, or ["keepClear"], for an overlap. Reported lengths are millimetres.
 
 ## 6. Report and reproducibility
 
@@ -167,7 +168,7 @@ The judge returns one JSON document. For an accepted envelope it is an object wi
 | `producer` | As submitted |
 | `total` | Number of tasks in the suite |
 | `counts` | Object with the number of tasks in each of the six states, including zeros |
-| `outcomes` | Object keyed by task ID, in suite order. Each value has `state`, `checked`, `notChecked`, and then `issues` and `gaps`, or `reason`, as section 5 says. |
+| `outcomes` | Object keyed by task ID, in suite order. Each value has `state`, `checked`, `notChecked`, and then `issues`, `gaps` and `unitSources`, or `reason`, as section 5 says. |
 
 Otherwise it is an object with `state` equal to `rejected` and a `reason`. Reordering records preserves the decisions while usually changing the submission digest.
 
@@ -204,7 +205,7 @@ No study has been run. No paid evaluation is authorized.
 
 If a person changes the artifact or steers the work after an agent or program has started, that is a human takeover. The attempt stays in its original track, is marked and is reported apart from unassisted attempts.
 
-**Before the first attempt**, publish the task IDs, applicable tracks, instructions, checker and suite versions, the number of planned attempts per task, time and resource budget, retry allowance and timeout policy. Give every entry the same tasks and information.
+**Before the first attempt**, publish the task IDs, applicable tracks, instructions, checker and suite versions, the number of planned first attempts per task, time and resource budget, retry allowance and timeout policy. Give every entry the same tasks and information.
 
 **For each attempt**, whether or not it produced a file, record:
 
@@ -222,9 +223,11 @@ These records are self-reported. They never change a state.
 
 **Report each task on its own row, per track:**
 
-> planned = pass + fail + no-evidence + invalid + unsupported + missing + rejected + untested
+> planned first attempts = pass + fail + no-evidence + invalid + unsupported + missing + rejected + untested
 
-`untested` means planned but never attempted. A rejected submission counts once for every task it was meant to cover. Show all eight numbers beside the denominator, including zeros. State the checked and unchecked facts. Mark disputed attempts within their row. Do not drop a row because nobody could express the task.
+A retry is not a planned first attempt and never replaces its outcome. Report permitted retries on a second row, as `retries made`, with the same seven outcomes and no `untested`.
+
+`untested` means planned but never attempted. A rejected submission counts once for every task it was meant to cover. Show every number beside its denominator, including zeros. State the checked and unchecked facts. Mark disputed attempts within their row. Do not drop a row because nobody could express the task.
 
 Report preservation, exchange losses, missing evidence, manual rework, time and resource use separately. Do not combine them into a total or a ranking. Do not infer latency or price from correctness checks.
 
@@ -233,6 +236,7 @@ Report preservation, exchange losses, missing evidence, manual rework, time and 
 ## 9. Open items
 
 - **Fractional millimetres.** A value that is not a whole millimetre after conversion is currently invalid. Real exports may need a readback tolerance. No tolerance is set until real exports have been examined. Until then, do not round a reading to make it acceptable.
+- **Other units.** Only `mm`, `cm` and `m` can be stated. For an artifact in inches or another unit, send `unsupported` with that reason. Do not send `null`, which would say that the artifact states no unit, and do not relabel or convert the numbers. Adding inches depends on the first item, since most inch values are not whole millimetres.
 - **Facts outside the projection.** Wall geometry, opening height and sill height are not compared.
 
 ## 10. Changes
@@ -245,6 +249,7 @@ Report preservation, exchange losses, missing evidence, manual rework, time and 
 - Units moved from the envelope to each result and declared width, with a source. An unknown unit now invalidates the task instead of rejecting the submission.
 - Defined the offset's origin and direction, the issue codes and the checked facts.
 - sink-access lists every dishwasher and checks that there is exactly one.
+- A `wrong-count` issue also covers lists with unidentified records. Reports repeat the unit sources.
 - Set limits on nesting, number literals and list length.
 - Added reader qualification, attempt records and per-task reporting.
 

@@ -19,10 +19,10 @@ The last column says what this project takes or does differently. It is not an a
 | [DStruct2Design](https://arxiv.org/abs/2407.15723) | Generation under numeric constraints | Judge feasible placements by constraints, not one reference |
 | [FloorPlanBench](https://floorplanbench.vercel.app/benchmark) | Multiobjective layout optimization with repeated seeds | Use a distinct name and keep repeated attempts |
 | [IfcGym](https://arxiv.org/abs/2611.22307) | Edits to IFC models, checked for validity, intent, linked changes and preservation, with objects matched by GlobalId | Closest overlap. Reuse its task division. Identify objects by level, class and number, so other formats and rewritten files can be read. |
-| [BIM-Edit](https://arxiv.org/abs/2606.20146) | Edits to IFC models, compared with a reference model | Accept several valid answers where the task permits them |
-| [BIBIMBAP](https://arxiv.org/abs/2611.09933) | Edits to and questions over IFC models, with programmed tests | State which facts were not checked |
+| [BIM-Edit](https://arxiv.org/abs/2606.20146) | Edits to IFC models, compared with a reference model. Extra changes affect the score. | Accept several valid answers where the task permits them |
+| [BIBIMBAP](https://arxiv.org/abs/2611.09933) | Edits to and questions over IFC models, with programmed tests, including that elements outside the target stay as they were | State which facts were not checked |
 | [HouseMind](https://arxiv.org/abs/2603.11640) | Edits to pixel layouts | Compare object identity and millimetres |
-| [AEC-Bench](https://arxiv.org/abs/2603.29199), [AECbench by Snaptrude](https://github.com/SnaptrudeDraft/AECbench), [AECBench](https://arxiv.org/abs/2509.18776) | Drawing review, design in one host application, and domain knowledge. The three similarly named projects are separate. | Keep each handoff stage explicit and allow any host |
+| [AEC-Bench](https://arxiv.org/abs/2603.29199), [AECbench by Snaptrude](https://github.com/SnaptrudeDraft/AECbench), [AECBench](https://arxiv.org/abs/2509.18776) | Drawing review, design in one host application, and domain knowledge. The names are similar. The coverage check found nothing that states a relation between the last two. | Keep each handoff stage explicit and allow any host |
 | [CivilCADBench](https://arxiv.org/abs/2611.28853) | Civil drawings, including DXF revisions compared with a source file | Report the requested change apart from unchanged content |
 | [GeoBIM 2019](https://arxiv.org/abs/2007.10951) | IFC import and re-export in many applications | Ask what changed per object as well as per type |
 | [buildingSMART Validate](https://github.com/buildingSMART/validate) and [IDS](https://github.com/buildingSMART/IDS) | IFC conformance and information requirements | Possible check before readback |
@@ -50,6 +50,6 @@ A diagram or format with no evidence for a required field should receive an expl
 ## Next decisions
 
 1. Confirm that at least two authoring workflows can supply the same evidence under comparable instructions. The libraries above are candidate exchange paths. Product trials remain outstanding.
-2. Obtain an unaffiliated second implementation. A first one was written from the specification alone, but within this project (see the [pilot record](PILOT.md)).
+2. Obtain an unaffiliated second implementation. A first one was written within this project by an AI coding agent, from the specification, task bundle and unlabelled examples (see the [pilot record](PILOT.md#second-judge)).
 3. Draft 20–30 independently justified tasks in the format of the [protocol](SPEC.md#2-how-a-task-is-written), covering creation, editing, checking, exchange and handoff. Track provenance and exclude dimension-only duplicates. Include multiple solutions, unsupported cases and tasks where refusing an unsafe change is appropriate.
 4. Run a no-cost offline trial on two independent toolchains and inspect original artifacts before any comparative interpretation. Use those files to decide whether fractional millimetres need a tolerance. Check the rights for each external artifact, arrange independent review and decide separately whether to publish results.
