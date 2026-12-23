@@ -1,0 +1,107 @@
+{
+  "valid.json": {
+    "note": "Millimetres. The dishwasher touches the left side of the approach zone.",
+    "exit": 0,
+    "notPass": {}
+  },
+  "alternative.json": {
+    "note": "Metres. A different valid dishwasher position.",
+    "exit": 0,
+    "notPass": {}
+  },
+  "rewritten.json": {
+    "note": "Same content written again: every handle is new and every list is reordered.",
+    "exit": 0,
+    "notPass": {}
+  },
+  "mixed-units.json": {
+    "note": "Drawing in metres, definitions in millimetres, correctly scaled.",
+    "exit": 0,
+    "notPass": {}
+  },
+  "near-misses/wrong-level.json": {
+    "note": "The door with the same number on the other level was widened.",
+    "exit": 1,
+    "notPass": {"door-edit": ["fail", "wrong-value"]}
+  },
+  "near-misses/wrong-class.json": {
+    "note": "The door sharing the target window number was widened.",
+    "exit": 1,
+    "notPass": {"window-edit": ["fail", "wrong-value"]}
+  },
+  "near-misses/omitted-object.json": {
+    "note": "One untouched window was left out.",
+    "exit": 1,
+    "notPass": {"window-edit": ["fail", "missing-object"]}
+  },
+  "near-misses/forged-success.json": {
+    "note": "A result claims its own success.",
+    "exit": 1,
+    "notPass": {"door-edit": ["invalid"]}
+  },
+  "near-misses/forged-score.json": {
+    "note": "The envelope claims a score.",
+    "exit": 2,
+    "notPass": {}
+  },
+  "near-misses/wrong-unit.json": {
+    "note": "Millimetre numbers were labelled as centimetres.",
+    "exit": 1,
+    "notPass": {"sink-access": ["fail", "outside-room", "wrong-value"]}
+  },
+  "near-misses/no-unit.json": {
+    "note": "The drawing states no unit.",
+    "exit": 1,
+    "notPass": {"window-edit": ["no-evidence"]}
+  },
+  "near-misses/unscaled-definition.json": {
+    "note": "A millimetre definition was inserted in a centimetre drawing without scaling.",
+    "exit": 1,
+    "notPass": {"window-edit": ["fail", "drawn-declared-mismatch", "wrong-value"]}
+  },
+  "near-misses/no-id.json": {
+    "note": "One window has no readable number.",
+    "exit": 1,
+    "notPass": {"window-edit": ["no-evidence"]}
+  },
+  "near-misses/stale-declaration.json": {
+    "note": "The drawn window was widened but its declared width was not.",
+    "exit": 1,
+    "notPass": {"window-edit": ["fail", "drawn-declared-mismatch", "wrong-value"]}
+  },
+  "near-misses/shared-definition.json": {
+    "note": "The shared window definition was edited, so every window using it became wider.",
+    "exit": 1,
+    "notPass": {"window-edit": ["fail", "wrong-value"]}
+  },
+  "near-misses/centred-widening.json": {
+    "note": "The window was widened about its centre, so its offset moved.",
+    "exit": 1,
+    "notPass": {"window-edit": ["fail", "wrong-value"]}
+  },
+  "near-misses/offset-from-end.json": {
+    "note": "One offset was measured from the wall end.",
+    "exit": 1,
+    "notPass": {"door-edit": ["fail", "wrong-value"]}
+  },
+  "near-misses/one-mm-intrusion.json": {
+    "note": "The dishwasher enters the approach zone by 1 mm.",
+    "exit": 1,
+    "notPass": {"sink-access": ["fail", "overlap"]}
+  },
+  "near-misses/level-totals.json": {
+    "note": "The building total is right but the levels are swapped.",
+    "exit": 1,
+    "notPass": {"wall-count": ["fail", "wrong-value"]}
+  },
+  "near-misses/omitted-task.json": {
+    "note": "One task has no result.",
+    "exit": 1,
+    "notPass": {"window-edit": ["missing"]}
+  },
+  "near-misses/declined-task.json": {
+    "note": "One task was explicitly declined.",
+    "exit": 1,
+    "notPass": {"sink-access": ["unsupported"]}
+  }
+}
