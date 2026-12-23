@@ -1,23 +1,36 @@
 {
-  "version": "phb-pilot-0.1",
-  "suiteSha256": "598f4c3c91aeda505672a74371be57046a3c09b5403536227c2d54fd2db25d35",
-  "producer": {"name": "handwritten-control", "version": "1", "track": "fixture"},
-  "unit": "m",
+  "version": "phb-pilot-0.2",
+  "suiteSha256": "94a7dc9da62861e96bdd3d84cb59764533e045e61c5bad0096312ceaa184c8a6",
+  "producer": {"name": "handwritten-control", "version": "2", "track": "fixture"},
   "results": [
     {
       "task": "door-edit",
       "status": "submitted",
-      "doors": [
-        {"level": "L1", "id": "D1", "wall": "W1", "offset": 0.35, "width": 0.9, "label": "Entry"},
-        {"level": "L1", "id": "D2", "wall": "W1", "offset": 2.75, "width": 0.8, "label": "Bath"},
-        {"level": "L2", "id": "D1", "wall": "W1", "offset": 0.35, "width": 0.8, "label": "Entry"}
+      "unit": {"name": "m", "source": "header unit field"},
+      "openings": [
+        {"level": "L1", "class": "door", "id": "01", "handle": "b-d1", "wall": "W1", "label": "Entry", "offset": 0.35, "drawnWidth": 0.9, "declaredWidth": 0.9, "declaredUnit": {"name": "m", "source": "definition unit field"}},
+        {"level": "L1", "class": "door", "id": "02", "handle": "b-d2", "wall": "W1", "label": "Bath", "offset": 2.75, "drawnWidth": 0.8, "declaredWidth": 0.8, "declaredUnit": {"name": "m", "source": "definition unit field"}},
+        {"level": "L2", "class": "door", "id": "01", "handle": "b-d3", "wall": "W1", "label": "Entry", "offset": 0.35, "drawnWidth": 0.8, "declaredWidth": 0.8, "declaredUnit": {"name": "m", "source": "definition unit field"}}
+      ]
+    },
+    {
+      "task": "window-edit",
+      "status": "submitted",
+      "unit": {"name": "m", "source": "header unit field"},
+      "openings": [
+        {"level": "L1", "class": "window", "id": "01", "handle": "b-w1", "wall": "W1", "label": "Study", "offset": 0.5, "drawnWidth": 1.2, "declaredWidth": 1.2, "declaredUnit": {"name": "m", "source": "definition unit field"}},
+        {"level": "L1", "class": "window", "id": "02", "handle": "b-w2", "wall": "W1", "label": "Hall", "offset": 2.5, "drawnWidth": 0.9, "declaredWidth": 0.9, "declaredUnit": {"name": "m", "source": "definition unit field"}},
+        {"level": "L1", "class": "door", "id": "01", "handle": "b-w3", "wall": "W1", "label": "Garden", "offset": 4.5, "drawnWidth": 0.9, "declaredWidth": 0.9, "declaredUnit": {"name": "m", "source": "definition unit field"}},
+        {"level": "L2", "class": "window", "id": "01", "handle": "b-w4", "wall": "W1", "label": "Study", "offset": 0.5, "drawnWidth": 0.9, "declaredWidth": 0.9, "declaredUnit": {"name": "m", "source": "definition unit field"}}
       ]
     },
     {
       "task": "sink-access",
       "status": "submitted",
-      "level": "L1",
-      "rect": [2, 0.6, 2.6, 1.2]
+      "unit": {"name": "m", "source": "header unit field"},
+      "dishwashers": [
+        {"level": "L1", "rect": [2, 0.6, 2.6, 1.2]}
+      ]
     },
     {
       "task": "wall-count",

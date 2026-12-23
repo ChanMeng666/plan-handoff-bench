@@ -1,0 +1,44 @@
+{
+  "version": "phb-pilot-0.2",
+  "suiteSha256": "94a7dc9da62861e96bdd3d84cb59764533e045e61c5bad0096312ceaa184c8a6",
+  "producer": {"name": "handwritten-control", "version": "2", "track": "fixture"},
+  "results": [
+    {
+      "task": "door-edit",
+      "status": "submitted",
+      "unit": {"name": "mm", "source": "header unit field"},
+      "openings": [
+        {"level": "L1", "class": "door", "id": "01", "handle": "a-d1", "wall": "W1", "label": "Entry", "offset": 350, "drawnWidth": 900, "declaredWidth": 900, "declaredUnit": {"name": "mm", "source": "definition unit field"}},
+        {"level": "L1", "class": "door", "id": "02", "handle": "a-d2", "wall": "W1", "label": "Bath", "offset": 2750, "drawnWidth": 800, "declaredWidth": 800, "declaredUnit": {"name": "mm", "source": "definition unit field"}},
+        {"level": "L2", "class": "door", "id": "01", "handle": "a-d3", "wall": "W1", "label": "Entry", "offset": 350, "drawnWidth": 800, "declaredWidth": 800, "declaredUnit": {"name": "mm", "source": "definition unit field"}}
+      ]
+    },
+    {
+      "task": "window-edit",
+      "status": "submitted",
+      "unit": {"name": "mm", "source": "header unit field"},
+      "openings": [
+        {"level": "L1", "class": "window", "id": "01", "handle": "a-w1", "wall": "W1", "label": "Study", "offset": 500, "drawnWidth": 1200, "declaredWidth": 1200, "declaredUnit": {"name": "mm", "source": "definition unit field"}},
+        {"level": "L1", "class": "window", "id": "02", "handle": "a-w2", "wall": "W1", "label": "Hall", "offset": 2500, "drawnWidth": 1200, "declaredWidth": 1200, "declaredUnit": {"name": "mm", "source": "definition unit field"}},
+        {"level": "L1", "class": "door", "id": "01", "handle": "a-w3", "wall": "W1", "label": "Garden", "offset": 4500, "drawnWidth": 900, "declaredWidth": 900, "declaredUnit": {"name": "mm", "source": "definition unit field"}},
+        {"level": "L2", "class": "window", "id": "01", "handle": "a-w4", "wall": "W1", "label": "Study", "offset": 500, "drawnWidth": 1200, "declaredWidth": 1200, "declaredUnit": {"name": "mm", "source": "definition unit field"}}
+      ]
+    },
+    {
+      "task": "sink-access",
+      "status": "submitted",
+      "unit": {"name": "mm", "source": "header unit field"},
+      "dishwashers": [
+        {"level": "L1", "rect": [400, 600, 1000, 1200]}
+      ]
+    },
+    {
+      "task": "wall-count",
+      "status": "submitted",
+      "counts": [
+        {"level": "L1", "retained": 2, "new": 0},
+        {"level": "L2", "retained": 1, "new": 2}
+      ]
+    }
+  ]
+}
