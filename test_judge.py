@@ -70,6 +70,7 @@ class Tasks(unittest.TestCase):
     def setUp(self):
         self.doc = load("valid.json")
         self.door, self.window, self.place, self.count = self.doc["results"]
+        self.appliance, = self.place["dishwashers"]
 
     def state(self, key):
         return outcomes(self.doc)[key]["state"]
@@ -85,7 +86,7 @@ class Tasks(unittest.TestCase):
 
     def test_same_coordinates_in_cm(self):
         self.place["unit"]["name"] = "cm"
-        self.place["rect"] = [40, 60, 100, 120]
+        self.appliance["rect"] = [40, 60, 100, 120]
         self.assertEqual(self.state("sink-access"), "pass")
 
     def test_both_width_facts_and_every_other_fact_protected(self):
@@ -138,11 +139,11 @@ class Tasks(unittest.TestCase):
         self.assertEqual(self.codes("window-edit"), ["missing-object"])
 
     def test_sink_and_count_gaps(self):
-        for key in ("level", "rect", "unit"):
+        for owner, key in ((self.appliance, "level"), (self.appliance, "rect"), (self.place, "unit")):
             with self.subTest(key=key):
-                old, self.place[key] = self.place[key], None
+                old, owner[key] = owner[key], None
                 self.assertEqual(self.state("sink-access"), "no-evidence")
-                self.place[key] = old
+                owner[key] = old
         row = self.count["counts"][0]
         for key in ("level", "retained", "new"):
             with self.subTest(key=key):
@@ -173,7 +174,7 @@ class Tasks(unittest.TestCase):
 
     def test_contact_and_one_mm_intrusion(self):
         self.assertEqual(self.state("sink-access"), "pass")
-        self.place["rect"] = [401, 600, 1001, 1200]
+        self.appliance["rect"] = [401, 600, 1001, 1200]
         issue, = outcomes(self.doc)["sink-access"]["issues"]
         self.assertEqual(issue["object"], ["keepClear"])
         self.assertEqual(issue["extentMm"], [1, 600])
@@ -182,16 +183,31 @@ class Tasks(unittest.TestCase):
         for rect in ([0, 0, 600, 600], [1200, 1500, 1800, 2100],
                      [2500, 0, 3100, 600], [400, 600, 999, 1200]):
             with self.subTest(rect=rect):
-                self.place["rect"] = rect
+                self.appliance["rect"] = rect
                 self.assertEqual(self.state("sink-access"), "fail")
-        self.place.update(level="L2", rect=[400, 600, 1000, 1200])
+        self.appliance.update(level="L2", rect=[400, 600, 1000, 1200])
         self.assertEqual(self.state("sink-access"), "fail")
+
+    def test_exactly_one_dishwasher(self):
+        second = {"level": "L1", "rect": [2000, 600, 2600, 1200]}
+        for records in ([], [self.appliance, second], [self.appliance, self.appliance],
+                        [self.appliance, {"level": None, "rect": None}],
+                        [self.appliance, {**second, "level": "L2"}]):
+            with self.subTest(records=records):
+                self.place["dishwashers"] = records
+                issue, = outcomes(self.doc)["sink-access"]["issues"]
+                self.assertEqual((issue["code"], issue["expected"], issue["actual"]),
+                                 ("wrong-count", 1, len(records)))
+        for records in (None, [None], [self.appliance, {**second, "rect": [1, 2, 0, 4]}]):
+            with self.subTest(records=records):
+                self.place["dishwashers"] = records
+                self.assertEqual(self.state("sink-access"), "invalid")
 
     def test_bad_geometry(self):
         for rect in ([], [1, 2, 0, 4], [0, 0, 0, 600], [0, 0, 600.01, 600], [0, 0, None, 600],
                      [True, 0, 601, 600], [0, 0, 600, 1_000_001]):
             with self.subTest(rect=rect):
-                self.place["rect"] = rect
+                self.appliance["rect"] = rect
                 self.assertEqual(self.state("sink-access"), "invalid")
 
     def test_omitted_zero_false_and_duplicate(self):

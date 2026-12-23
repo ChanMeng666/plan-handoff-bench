@@ -57,7 +57,7 @@ A result has `task`, `status` equal to `submitted`, and exactly the fields in se
 
 **Lists.** At most 256 records. Order never matters. A longer list in a result makes that task invalid.
 
-**Missing evidence.** `null` is allowed only where section 4 says so. It means that the reader looked and found nothing. It is a statement about the artifact. `unsupported` is a statement by the producer. A key may not be left out instead, and `results`, `openings` and `counts` may not be `null`.
+**Missing evidence.** `null` is allowed only where section 4 says so. It means that the reader looked and found nothing. It is a statement about the artifact. `unsupported` is a statement by the producer. A key may not be left out instead, and `results`, `openings`, `dishwashers` and `counts` may not be `null`.
 
 ## 4. Task contracts
 
@@ -99,15 +99,17 @@ Each submitted opening has exactly these keys. Every value may be `null`. A `nul
 
 | | |
 | --- | --- |
-| Known | `room`, `fixed` objects and the `keepClear` approach zone, all on `target.level` |
-| Required | One dishwasher of exactly `intent.size`, [width along x, height along y] |
+| Known | `room`, `fixed` objects and the `keepClear` approach zone, all on `target.level`; `dishwashers`, which is empty |
+| Required | Exactly `intent.count` dishwasher, which is one, of exactly `intent.size`, [width along x, height along y] |
 | May change | Only the new object. There is no single right position. |
 | Preserve | Fixed objects and room. The submission has no field for them, so this is not checked. |
-| Submit | `unit`; `level`, a string; and `rect`, an array of exactly four lengths. Each may be `null`. A `null` coordinate is invalid. |
+| Submit | `unit`; and `dishwashers`, with a record for every dishwasher in the result, on any level and inside the room or not |
+
+Each record has exactly `level`, a string, and `rect`, an array of exactly four lengths. Either may be `null`. A `null` coordinate is invalid. Records have no identity, so listing one appliance twice counts as two. An empty array says that the reader can recognize dishwashers in this format and found none. If it cannot recognize them, send `unsupported` with that reason.
 
 Coordinates use a local Cartesian plane, x right and y up. Every rectangle is [minX, minY, maxX, maxY]. The submitted numbers must increase strictly along each axis, even if the unit is `null`. Otherwise the task is invalid. No rotation or resizing.
 
-**Decision.** A `null` level is a gap for `level`; a different level is a `wrong-value`. If `rect` or `unit` is `null`, report one gap for `rect` and make none of the checks below. Otherwise apply each of these independently:
+**Decision.** First validate every record. If the number of records is not `intent.count`, report one `wrong-count` issue and nothing else for this task, not even gaps, because the requested record cannot be told from the others. A record with `null` values still counts. Otherwise, a `null` level is a gap for `level`; a different level is a `wrong-value`. If `rect` or `unit` is `null`, report one gap for `rect` and make none of the checks below. Otherwise apply each of these independently, even if the level is wrong or `null`:
 
 1. If [maxX − minX, maxY − minY] differs from the size, report `wrong-value` for property `size`, giving both pairs.
 2. If any part lies outside `room`, report `outside-room`. Its boundary counts as inside.
@@ -134,7 +136,7 @@ Derive the levels from all input records, including demolished walls. Exclude de
 | State | Condition |
 | --- | --- |
 | `invalid` | The task result is malformed, repeats a complete identity or contains undeclared fields. |
-| `fail` | At least one issue. Any gaps are listed too. |
+| `fail` | At least one issue. Any gaps are listed too, except with `wrong-count`. |
 | `no-evidence` | No issue, but at least one gap. |
 | `pass` | No issue and no gap. |
 | `unsupported` | The producer declined the task with a reason. |
@@ -147,11 +149,12 @@ Derive the levels from all input records, including demolished walls. Exclude de
 | Issue `code` | Other keys |
 | --- | --- |
 | `wrong-value` | `object`, `property`, `expected`, `actual` |
+| `wrong-count` | `object`, `expected`, `actual` |
 | `missing-object`, `unexpected-object`, `outside-room` | `object` |
 | `drawn-declared-mismatch` | `object`, `drawn`, `declared` |
 | `overlap` | `object`, `extentMm` |
 
-A gap has `object` and `property`. `object` is an array: [level, class, id] for an opening, with `null` for unknown parts; [level] for a count; ["dishwasher"] for the new appliance; [id] of the obstacle, or ["keepClear"], for an overlap. Reported lengths are millimetres.
+A gap has `object` and `property`. `object` is an array: [level, class, id] for an opening, with `null` for unknown parts; [level] for a count; ["dishwasher"] for the appliance or, in `wrong-count`, all of them; [id] of the obstacle, or ["keepClear"], for an overlap. Reported lengths are millimetres.
 
 ## 6. Report and reproducibility
 
@@ -241,6 +244,7 @@ Report preservation, exchange losses, missing evidence, manual rework, time and 
 - Added `no-evidence`, distinct from `unsupported`.
 - Units moved from the envelope to each result and declared width, with a source. An unknown unit now invalidates the task instead of rejecting the submission.
 - Defined the offset's origin and direction, the issue codes and the checked facts.
+- sink-access lists every dishwasher and checks that there is exactly one.
 - Set limits on nesting, number literals and list length.
 - Added reader qualification, attempt records and per-task reporting.
 

@@ -3,7 +3,7 @@
 **Scope** — Handwritten public controls, Linux, Python 3.11.18, 3.13.18 and 3.14.6, standard library. All input data were created for these tests. No tool ranking, paid API, benchmark service, user file or model evaluation was involved.
 
 - Suite version is `phb-pilot-0.2`.
-- SHA-256 of the LF bytes of [suite.json](suite.json) is `206811f4ce9ac2fca6b7ee1865640c0f559e83c842b2de357bd27913fa5c7a15`.
+- SHA-256 of the LF bytes of [suite.json](suite.json) is `5b1191377d0c6ba9b6c5e9b55b5b86a0cb262c0cee6ebd27adcacd7d54fef62c`.
 - Reproduce with the [commands](README.md#try-the-reference-judge). The judge prints the submitted bytes' digest as well as the suite digest. Run the same input twice to compare deterministic output.
 
 ## Controls
@@ -30,6 +30,7 @@ Tasks not named pass. Each near miss has one cause, which can affect several fac
 | [centred-widening](examples/near-misses/centred-widening.json) | window-edit: fail (`wrong-value`); exit 1 | The window was widened about its centre, so its offset moved. |
 | [offset-from-end](examples/near-misses/offset-from-end.json) | door-edit: fail (`wrong-value`); exit 1 | One offset was measured from the wall end. |
 | [one-mm-intrusion](examples/near-misses/one-mm-intrusion.json) | sink-access: fail (`overlap`); exit 1 | The dishwasher enters the approach zone by 1 mm. |
+| [two-dishwashers](examples/near-misses/two-dishwashers.json) | sink-access: fail (`wrong-count`); exit 1 | A second dishwasher was added, also in a valid position. |
 | [level-totals](examples/near-misses/level-totals.json) | wall-count: fail (`wrong-value`); exit 1 | The building total is right but the levels are swapped. |
 | [omitted-task](examples/near-misses/omitted-task.json) | window-edit: missing; exit 1 | One task has no result. |
 | [declined-task](examples/near-misses/declined-task.json) | sink-access: unsupported; exit 1 | One task was explicitly declined. |

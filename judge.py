@@ -187,18 +187,30 @@ def openings(task, result):
     return issues + conflicts, gaps
 
 
+def rectangle(value, scale):
+    """Validate the coordinates even when a missing unit prevents conversion."""
+    if value is None:
+        return None
+    require(len(rows(value)) == 4, "expected four coordinates")
+    raw = [numeral(n) for n in value]
+    require(raw[0] < raw[2] and raw[1] < raw[3], "expected ordered, positive rectangle")
+    return None if scale is None else [millimetres(n, scale) for n in raw]
+
+
 def placement(task, result):
-    fields(result, "task", "status", "unit", "level", "rect")
+    fields(result, "task", "status", "unit", "dishwashers")
     scale = scale_of(result["unit"])
-    level = optional(string, result["level"])
-    rect = result["rect"]
-    if rect is not None:
-        require(len(rows(rect)) == 4, "expected four coordinates")
-        raw = [numeral(n) for n in rect]
-        require(raw[0] < raw[2] and raw[1] < raw[3], "expected ordered, positive rectangle")
-        rect = None if scale is None else [millimetres(n, scale) for n in raw]
+    records = []
+    for record in rows(result["dishwashers"]):
+        fields(record, "level", "rect")
+        records.append((optional(string, record["level"]), rectangle(record["rect"], scale)))
     issues, gaps = [], []
     name = [task["target"]["class"]]
+    if len(records) != task["intent"]["count"]:
+        # Which record is the requested one is unknown, so check no position.
+        return [{"code": "wrong-count", "object": name, "expected": task["intent"]["count"],
+                 "actual": len(records)}], gaps
+    (level, rect), = records
     if level is None:
         gaps.append({"object": name, "property": "level"})
     elif level != task["target"]["level"]:
