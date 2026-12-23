@@ -10,11 +10,11 @@ For material you did not create, identify the source, author, license, required 
 
 ## Propose a task
 
-Supply an original or clearly licensed input, creation history, a plain-language request, applicable tracks, unambiguous units, protected facts, permissible changes, acceptable precision and a recipient-side verification procedure. Include at least one valid outcome and one minimally different failure. Include an alternative valid answer where the task permits it. Explain the new capability tested. Never submit private plans or assume a hosted example can be redistributed.
+Supply an original or clearly licensed input, creation history, a plain-language request, applicable tracks, unambiguous units, acceptable precision and a recipient-side verification procedure. State the target, editable facts, intent, linked objects and checked facts as in the [protocol](SPEC.md#2-how-a-task-is-written). Include at least one valid outcome and one minimally different failure. Include an alternative valid answer where the task permits it. Explain the new capability tested. Never submit private plans or assume a hosted example can be redistributed.
 
 ## Propose an adapter
 
-Document the exact tool, version, file formats, rights, environment, commands, cost, known losses and human interventions. Provide a local, no-account reproduction path for this phase. Keep adapters separate from the judge. Preserve originals, digests and a record of every conversion. Describe how an independent reader would detect an incorrect scale or lost object. No adapter may change the suite, infer facts from reference answers or silently omit failed attempts.
+Document the exact tool, version, file formats, rights, environment, commands, cost, known losses and human interventions. Provide a local, no-account reproduction path for this phase. Keep adapters separate from the judge. Preserve originals, digests and a record of every conversion. Supply the frozen format map and the [reader qualification](SPEC.md#7-reading-a-real-file--not-checked-by-the-judge) results. No adapter may change the suite, infer facts from reference answers or silently omit failed attempts.
 
 ## Review a disputed decision
 
@@ -27,4 +27,4 @@ Document the exact tool, version, file formats, rights, environment, commands, c
 
 A maintainer's own adapter widens every occurrence of a repeated door. An external contributor observes that an older checker compared only building-wide totals. Reproduce the complaint with a correct one-occurrence edit and a wrong-storey edit. Require an independent decision even if the correction lowers the maintainer's result. Replay the corrected rule for all entries and publish the correction history only after release approval.
 
-The pilot includes the wrong-storey test. A real external review, appeal and historical replay remain outstanding.
+The pilot includes the wrong-storey and shared-definition tests. A real external review, appeal and historical replay remain outstanding.

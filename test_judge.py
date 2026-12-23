@@ -157,6 +157,13 @@ class Tasks(unittest.TestCase):
         self.window["openings"][1]["offset"] = "2500"
         self.assertEqual(self.state("window-edit"), "invalid")
 
+    def test_unidentified_records_stay_gaps(self):
+        nameless = {**self.window["openings"][1], "level": None, "id": "99"}
+        self.window["openings"].append(nameless)
+        self.assertEqual(self.state("window-edit"), "no-evidence")
+        nameless["drawnWidth"] = 901
+        self.assertEqual(self.codes("window-edit"), ["drawn-declared-mismatch"])
+
     def test_unit_needs_a_known_name_and_a_source(self):
         for unit in ("mm", {"name": "inch", "source": "header"}, {"name": "mm"},
                      {"name": "mm", "source": None}, {"name": None, "source": "header"}):
@@ -252,7 +259,7 @@ class HostileInput(unittest.TestCase):
         doc = load("valid.json")
         place, count = doc["results"][2:]
         text = json.dumps(doc)
-        for number in ("1e999999", "1e-999999", "9" * 64, "0." + "1" * 17):
+        for number in ("1e999999", "1e-999999", "9" * 64, "0." + "1" * 17, "0e10"):
             with self.subTest(number=number):
                 data = text.replace("[400, ", f"[{number}, ").encode()
                 self.assertEqual(judge.evaluate(data)["outcomes"]["sink-access"]["state"], "invalid")
